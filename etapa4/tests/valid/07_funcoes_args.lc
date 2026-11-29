@@ -1,0 +1,17 @@
+/* 07_funcoes_args.lc — Chamada de função com múltiplos argumentos e operações
+ * Testa: passagem de 4 parâmetros (%rdi, %rsi, %rdx, %rcx),
+ *        expressões nos argumentos, operadores +, -, *, /, % e retorno em %rax
+ */
+fun int calcula(int a, int b, int c, int d) {
+    let s := (a + b) * (c - d) ;
+    let q := s / 2 ;
+    let r := s % 3 ;
+    return q + r ;
+}
+
+fun void main() {
+    let x := 4 ;
+    let y := 10 ;
+    let res := calcula(x + 2, y - 3, 9, 4) ;
+    print res ;
+}

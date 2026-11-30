@@ -248,6 +248,13 @@ void asmgen_instr(asmgen_ctx_t *ctx, const tac_instr_t *instr)
          * e liberar a memória com free().
          */
         case TAC_ADD: {
+            char *a = asmgen_operand(ctx, instr->arg1);
+            char *b = asmgen_operand(ctx, instr->arg2);
+            char *d = asmgen_operand(ctx, instr->result);
+            fprintf(out, "    movq    %s, %%rax\n", a);
+            fprintf(out, "    addq    %s, %%rax\n", b);
+            fprintf(out, "    movq    %%rax, %s\n", d);
+            free(a); free(b); free(d);
             break;
         }
 
@@ -260,7 +267,13 @@ void asmgen_instr(asmgen_ctx_t *ctx, const tac_instr_t *instr)
          *   movq %rax, result
          */
         case TAC_SUB: {
-            /* TODO-E4-A: implemente aqui */
+            char *a = asmgen_operand(ctx, instr->arg1);
+            char *b = asmgen_operand(ctx, instr->arg2);
+            char *d = asmgen_operand(ctx, instr->result);
+            fprintf(out, "    movq    %s, %%rax\n", a);
+            fprintf(out, "    subq    %s, %%rax\n", b);
+            fprintf(out, "    movq    %%rax, %s\n", d);
+            free(a); free(b); free(d);
             break;
         }
 
@@ -274,7 +287,14 @@ void asmgen_instr(asmgen_ctx_t *ctx, const tac_instr_t *instr)
          *   movq %rax, result
          */
         case TAC_MUL: {
-            /* TODO-E4-A: implemente aqui */
+            char *a = asmgen_operand(ctx, instr->arg1);
+            char *b = asmgen_operand(ctx, instr->arg2);
+            char *d = asmgen_operand(ctx, instr->result);
+            fprintf(out, "    movq    %s, %%rax\n", a);
+            fprintf(out, "    movq    %s, %%rcx\n", b);
+            fprintf(out, "    imulq   %%rcx, %%rax\n");
+            fprintf(out, "    movq    %%rax, %s\n", d);
+            free(a); free(b); free(d);
             break;
         }
 
@@ -317,8 +337,23 @@ void asmgen_instr(asmgen_ctx_t *ctx, const tac_instr_t *instr)
          *   movzbq %al, %rax         (estende para 64 bits)
          *   movq %rax, result
          */
-        case TAC_LT: case TAC_GT: case TAC_LE:
-        case TAC_GE: case TAC_EQ: case TAC_NE: {
+        case TAC_LT:
+        case TAC_GT: 
+        case TAC_LE:
+        case TAC_GE: 
+        case TAC_EQ: 
+        case TAC_NE: {
+            char *a = asmgen_operand(ctx, instr->arg1);
+            char *b = asmgen_operand(ctx, instr->arg2);
+            char *d = asmgen_operand(ctx, instr->result);
+
+            fprintf(out, "    movq    %s, %%rax\n", a);
+            fprintf(out, "    cmpq    %s, %%rax\n", b);
+            fprintf(out, "    %-7s %%al\n", relop_setcc(instr->op));
+            fprintf(out, "    movzbq  %%al, %%rax\n");
+            fprintf(out, "    movq    %%rax, %s\n", d);
+
+            free(a); free(b); free(d);
             break;
         }
 
